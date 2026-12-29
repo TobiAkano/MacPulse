@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MiniToolbar: View {
     let monitor: SystemMonitor
+    let gaming: GamingModeManager
     @Environment(\.openWindow) private var openWindow
     @Environment(\.dismiss) private var dismiss
 
@@ -17,6 +18,8 @@ struct MiniToolbar: View {
             LabeledContent("CPU", value: monitor.metrics.cpuPercent)
             LabeledContent("Thermal State", value: monitor.metrics.thermalLabel)
             Divider()
+            GamingControls(manager: gaming, sample: monitor.demoMode)
+            Divider()
             HStack {
                 Button("Open MacPulse") {
                     dismiss()
@@ -25,7 +28,7 @@ struct MiniToolbar: View {
                 }
                 .buttonStyle(.borderedProminent)
                 Spacer()
-                Button("Quit") { NSApp.terminate(nil) }
+                Button("Quit") { NSApp.terminate(nil) }.disabled(gaming.busy)
             }
         }
         .monospacedDigit()

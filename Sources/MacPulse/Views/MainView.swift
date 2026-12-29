@@ -23,6 +23,7 @@ private enum SectionID: String, CaseIterable, Identifiable {
 
 struct MainView: View {
     @Bindable var monitor: SystemMonitor
+    let gaming: GamingModeManager
     @State private var selection: SectionID? = .overview
 
     var body: some View {
@@ -42,9 +43,12 @@ struct MainView: View {
                     OverviewView(monitor: monitor)
                 case .processes:
                     ProcessesView(sample: monitor.demoMode)
+                case .gaming:
+                    GamingModeView(manager: gaming, sample: monitor.demoMode)
                 case .settings:
                     Form {
                         Toggle("Use sample data", isOn: $monitor.demoMode)
+                            .disabled(gaming.busy || gaming.review != nil || gaming.session != nil)
                         Text("Live readings and Boost checks run locally without an API key.")
                             .foregroundStyle(.secondary)
                     }
