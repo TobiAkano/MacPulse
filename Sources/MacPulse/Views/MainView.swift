@@ -25,7 +25,8 @@ struct MainView: View {
     @Bindable var monitor: SystemMonitor
     let gaming: GamingModeManager
     let advisor: AIAdvisorService
-    @State private var selection: SectionID? = .overview
+    @AppStorage("startInMenuBar") private var startInMenuBar = false
+    @State private var selection: SectionID? = CommandLine.arguments.contains("--performance") ? .performance : .overview
 
     var body: some View {
         NavigationSplitView {
@@ -44,20 +45,22 @@ struct MainView: View {
                     OverviewView(monitor: monitor, advisor: advisor)
                 case .processes:
                     ProcessesView(sample: monitor.demoMode, advisor: advisor)
+                case .performance:
+                    PerformanceView(monitor: monitor)
                 case .startup:
                     StartupAgentsView(sample: monitor.demoMode)
                 case .gaming:
                     GamingModeView(manager: gaming, sample: monitor.demoMode)
                 case .settings:
                     Form {
+                        if #available(macOS 15, *) {
+                            Toggle("Start in the menu bar", isOn: $startInMenuBar)
+                        }
                         Toggle("Use sample data", isOn: $monitor.demoMode)
                             .disabled(gaming.busy || gaming.review != nil || gaming.session != nil)
                         AdvisorSettings(advisor: advisor)
                     }
                     .formStyle(.grouped)
-                default:
-                    ContentUnavailableView(page.rawValue, systemImage: page.icon,
-                        description: Text("This section is planned for a future release."))
                 }
             }
             .navigationTitle(page.rawValue)
