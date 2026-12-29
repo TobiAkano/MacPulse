@@ -40,6 +40,8 @@ struct MainView: View {
                 switch page {
                 case .overview:
                     OverviewView(monitor: monitor)
+                case .processes:
+                    ProcessesView(sample: monitor.demoMode)
                 case .settings:
                     Form {
                         Toggle("Use sample data", isOn: $monitor.demoMode)
