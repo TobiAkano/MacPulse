@@ -7,6 +7,8 @@ struct ProcessesView: View {
     }
 
     let sample: Bool
+    let advisor: AIAdvisorService
+    @State private var advising = false
     @State private var service = ProcessMonitorService()
     @State private var snapshot: ProcessSnapshot?
     @State private var mode = Mode.grouped
@@ -39,6 +41,13 @@ struct ProcessesView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
                 Spacer()
+                Button { advising.toggle() } label: {
+                    Label("Advisor", systemImage: "sparkles")
+                }
+                .help("Scenario advisor")
+                .popover(isPresented: $advising) {
+                    AdvisorPanel(advisor: advisor).padding(18).frame(width: 540)
+                }
                 Button {
                     showInspector.toggle()
                 } label: {

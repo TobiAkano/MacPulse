@@ -24,6 +24,7 @@ private enum SectionID: String, CaseIterable, Identifiable {
 struct MainView: View {
     @Bindable var monitor: SystemMonitor
     let gaming: GamingModeManager
+    let advisor: AIAdvisorService
     @State private var selection: SectionID? = .overview
 
     var body: some View {
@@ -40,17 +41,16 @@ struct MainView: View {
             Group {
                 switch page {
                 case .overview:
-                    OverviewView(monitor: monitor)
+                    OverviewView(monitor: monitor, advisor: advisor)
                 case .processes:
-                    ProcessesView(sample: monitor.demoMode)
+                    ProcessesView(sample: monitor.demoMode, advisor: advisor)
                 case .gaming:
                     GamingModeView(manager: gaming, sample: monitor.demoMode)
                 case .settings:
                     Form {
                         Toggle("Use sample data", isOn: $monitor.demoMode)
                             .disabled(gaming.busy || gaming.review != nil || gaming.session != nil)
-                        Text("Live readings and Boost checks run locally without an API key.")
-                            .foregroundStyle(.secondary)
+                        AdvisorSettings(advisor: advisor)
                     }
                     .formStyle(.grouped)
                 default:
@@ -59,6 +59,7 @@ struct MainView: View {
                 }
             }
             .navigationTitle(page.rawValue)
+            .onChange(of: monitor.isSample) { advisor.reset() }
         }
     }
 }

@@ -97,6 +97,19 @@ final class GamingModeManager {
 
     func cancel() { if !busy { review = nil } }
 
+    // Hold the same edit guard as Gaming Mode while the process actor revalidates the app.
+    func quitAdvised(_ row: ProcessRow, using processes: ProcessMonitorService) async -> Bool {
+        guard !busy else { return false }
+        busy = true
+        defer { busy = false }
+        do {
+            try await processes.quitAdvised(row, allowlist: allowlist)
+            return true
+        } catch {
+            return false
+        }
+    }
+
     func prepare() async {
         guard !busy, session == nil else { return }
         busy = true

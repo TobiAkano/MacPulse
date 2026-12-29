@@ -2,50 +2,36 @@ import SwiftUI
 
 struct OverviewView: View {
     let monitor: SystemMonitor
-    @State private var result: SystemMetrics?
+    let advisor: AIAdvisorService
 
     var body: some View {
         let metrics = monitor.metrics
-        VStack(spacing: 20) {
-            HStack {
-                Text("System status").font(.title.bold())
-                Spacer()
-                SourceLabel(sample: monitor.isSample)
-            }
-            HStack(spacing: 16) {
-                MemoryRing(metrics: metrics)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        ScrollView {
+            VStack(spacing: 20) {
+                HStack {
+                    Text("System status").font(.title.bold())
+                    Spacer()
+                    SourceLabel(sample: monitor.isSample)
+                }
+                HStack(spacing: 16) {
+                    MemoryRing(metrics: metrics)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .panel()
+                    VStack(spacing: 16) {
+                        reading("CPU", icon: "cpu", value: metrics.cpuPercent, color: .blue)
+                        reading("Thermal State", icon: "thermometer.medium",
+                                value: metrics.thermalLabel, color: .orange)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .frame(height: 260)
+                AdvisorPanel(advisor: advisor)
+                    .padding(18)
                     .panel()
-                VStack(spacing: 16) {
-                    reading("CPU", icon: "cpu", value: metrics.cpuPercent, color: .blue)
-                    reading("Thermal State", icon: "thermometer.medium",
-                            value: metrics.thermalLabel, color: .orange)
-                }
-                .frame(maxWidth: .infinity)
             }
-            .frame(height: 260)
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("Boost", systemImage: "bolt.fill").font(.headline)
-                    Text(result?.recommendation ?? "Check for ways to reduce system load. No apps will be closed.")
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Button(result == nil ? "Run check" : "Check again") {
-                    result = metrics
-                }
-                .disabled(metrics.cpu == nil)
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-            }
-            .padding(20)
-            .panel()
-            Spacer(minLength: 0)
+            .padding(24)
+            .monospacedDigit()
         }
-        .padding(24)
-        .monospacedDigit()
-        .onChange(of: monitor.isSample) { result = nil }
     }
 
     private func reading(_ title: String, icon: String, value: String, color: Color) -> some View {
