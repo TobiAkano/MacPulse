@@ -44,6 +44,8 @@ struct MainView: View {
                     OverviewView(monitor: monitor, advisor: advisor)
                 case .processes:
                     ProcessesView(sample: monitor.demoMode, advisor: advisor)
+                case .startup:
+                    StartupAgentsView(sample: monitor.demoMode)
                 case .gaming:
                     GamingModeView(manager: gaming, sample: monitor.demoMode)
                 case .settings:
