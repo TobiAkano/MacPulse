@@ -4,6 +4,7 @@ private enum SectionID: String, CaseIterable, Identifiable {
     case overview = "Overview / Boost"
     case processes = "Processes"
     case performance = "Performance"
+    case storage = "Storage"
     case startup = "Startup & Agents"
     case gaming = "Gaming Mode"
     case settings = "Settings"
@@ -14,6 +15,7 @@ private enum SectionID: String, CaseIterable, Identifiable {
         case .overview: "square.grid.2x2"
         case .processes: "list.bullet.rectangle"
         case .performance: "chart.xyaxis.line"
+        case .storage: "internaldrive"
         case .startup: "power"
         case .gaming: "gamecontroller"
         case .settings: "gearshape"
@@ -25,6 +27,7 @@ struct MainView: View {
     @Bindable var monitor: SystemMonitor
     let gaming: GamingModeManager
     let advisor: AIAdvisorService
+    @State private var storage = StorageController()
     @AppStorage("startInMenuBar") private var startInMenuBar = false
     @State private var selection: SectionID? = CommandLine.arguments.contains("--performance") ? .performance : .overview
 
@@ -47,6 +50,8 @@ struct MainView: View {
                     ProcessesView(sample: monitor.demoMode, advisor: advisor)
                 case .performance:
                     PerformanceView(monitor: monitor)
+                case .storage:
+                    StorageView(model: storage, sample: monitor.demoMode)
                 case .startup:
                     StartupAgentsView(sample: monitor.demoMode)
                 case .gaming:

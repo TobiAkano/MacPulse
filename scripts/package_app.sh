@@ -43,6 +43,12 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
     <string>14.0</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>Storage scans your Desktop for large files and duplicates when you start a scan.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Storage scans Documents for large files and duplicates when you start a scan.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Storage scans Downloads for large files and duplicates when you start a scan.</string>
     <key>NSAppleEventsUsageDescription</key>
     <string>MacPulse uses System Events to show your login items and enable or disable items you select.</string>
 </dict>

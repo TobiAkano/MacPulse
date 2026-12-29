@@ -4,6 +4,7 @@ MacPulse is a native Swift 6 and SwiftUI system monitor for macOS 14 or later. T
 
 - **Overview and Performance** show live CPU, memory, thermal, power, disk and network readings with 60-second charts.
 - **Processes** groups apps and helpers or shows a sortable raw process table. Protected processes stay locked.
+- **Storage** estimates cache and log sizes, flags possible leftovers and checks Desktop, Documents, Downloads, Movies, Music and Pictures for files of 100 MB or more and duplicate content. Scans are local and cancellable. Duplicates are grouped by size and SHA-256 with one copy locked. Review the selection before moving items to Trash. Undo Log can restore them until Trash is emptied if their original paths are free.
 - **Gaming Mode** previews quit requests, respects an editable allowlist and records a session for restoring apps. MacPulse never force-quits an app.
 - **Startup & Agents** manages user Login Items and LaunchAgents with local backups. macOS may request permission to control System Events.
 
