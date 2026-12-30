@@ -34,6 +34,8 @@ struct DiskScannerTests {
         }
         try write("Library/Preferences/com.apple.finder.plist")
         try write("Library/Preferences/net.vendor.old.plist")
+        try write("Library/Application Support/org.example.database.sqlite")
+        try write("Library/Preferences/org.vendor.settings.plist/nested")
         let report = try await scanner().scan()
         #expect(report.rows(.developer).count == 4)
         #expect(report.rows(.caches).count == 2)
@@ -101,6 +103,31 @@ struct DiskScannerTests {
         try await next.restore(entry.id)
         #expect(try String(contentsOf: file, encoding: .utf8) == "original")
         #expect(try await next.undoLog().isEmpty)
+    }
+
+    @Test func protectedChildrenExcludeTheirEntireCleanupFolder() async throws {
+        defer { try? FileManager.default.removeItem(at: home) }
+        try write("Library/Caches/Example/nested/com.apple.private/file")
+        try write("Library/Logs/Example/DiagnosticReports/report")
+        try write("Library/Caches/Other/file")
+        let service = scanner()
+        let report = try await service.scan()
+        #expect(report.rows(.caches).map(\.name) == ["Other"])
+        #expect(report.skipped == 2)
+    }
+
+    @Test func protectedChildAddedAfterReviewBlocksTrash() async throws {
+        defer { try? FileManager.default.removeItem(at: home) }
+        let file = try write("Library/Caches/Example/nested/file")
+        let service = scanner()
+        let report = try await service.scan()
+        let item = try #require(report.items.first)
+        // Renaming a nested file leaves the top-level timestamp and total size unchanged.
+        let protected = file.deletingLastPathComponent().appendingPathComponent("com.apple.private")
+        try FileManager.default.moveItem(at: file, to: protected)
+        await #expect(throws: StorageError.unavailable) { try await service.moveToTrash(item.id) }
+        #expect(FileManager.default.fileExists(atPath: protected.path))
+        #expect(try await service.undoLog().isEmpty)
     }
 
     @Test func changedCacheFolderIsNotMoved() async throws {

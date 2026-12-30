@@ -99,8 +99,15 @@ actor DiskScannerService {
         var total: Int64 = 0
         for case let child as URL in walk {
             try Task.checkCancellation()
-            // A link itself is harmless inside a cache. Never count or follow its target.
+            // Trash moves the whole tree. Do not offer a parent if it would include
+            // protected data, even when the parent itself has an innocuous name.
+            guard !protected(child.lastPathComponent) else { throw StorageError.unavailable }
             guard let info = stamp(child) else {
+                // A nested symlink moves as a link. Never count or follow its target.
+                var link = stat()
+                guard lstat(child.path, &link) == 0, link.st_mode & S_IFMT == S_IFLNK else {
+                    throw StorageError.unavailable
+                }
                 walk.skipDescendants()
                 continue
             }
@@ -129,7 +136,7 @@ actor DiskScannerService {
         guard fstat(fd, &opened) == 0, opened.st_dev == expected.device, opened.st_ino == expected.inode,
               opened.st_mode & S_IFMT == S_IFREG else { throw StorageError.changed }
         var hasher = SHA256()
-        var buffer = [UInt8](repeating: 0, count: 512 * 1024)
+        var buffer = [UInt8](repeating: 0, count: Int(min(expected.size, 512 * 1024)))
         try buffer.withUnsafeMutableBytes { bytes in
             while true {
                 try Task.checkCancellation()
@@ -171,7 +178,9 @@ actor DiskScannerService {
         for path in ["Library/Preferences", "Library/Application Support"] {
             for url in children(path, skipped: &report.skipped) {
                 try Task.checkCancellation()
-                if path == "Library/Preferences" && url.pathExtension != "plist" { continue }
+                let preference = path == "Library/Preferences"
+                guard let info = stamp(url),
+                      preference ? (!info.directory && url.pathExtension == "plist") : info.directory else { continue }
                 guard let id = appID(url), !installed(id) else { continue }
                 try add(url, .leftovers)
             }
